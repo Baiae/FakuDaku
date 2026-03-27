@@ -1,0 +1,164 @@
+Sure! Below is a complete, single-file Flutter application that meets all the specified requirements.
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+final GoRouter _router = GoRouter(
+  routes: [
+    GoRoute(
+      path: '/',
+      builder: (context, state) => HomeScreen(),
+    ),
+    GoRoute(
+      path: '/history',
+      builder: (context, state) => HistoryScreen(),
+    ),
+  ],
+);
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => CounterBloc(),
+      child: MaterialApp.router(
+        routerConfig: _router,
+      ),
+    );
+  }
+}
+
+class CounterBloc extends Bloc<CounterEvent, CounterState> {
+  CounterBloc() : super(CounterState(count: 0, history: [])) {
+    on<IncrementEvent>((event, emit) {
+      final newCount = state.count + 1;
+      final newHistory = List.from(state.history)..add('+1 at ${DateTime.now()}');
+      emit(CounterState(count: newCount, history: newHistory));
+    });
+
+    on<DecrementEvent>((event, emit) {
+      final newCount = state.count - 1;
+      final newHistory = List.from(state.history)..add('-1 at ${DateTime.now()}');
+      emit(CounterState(count: newCount, history: newHistory));
+    });
+  }
+}
+
+abstract class CounterEvent {}
+
+class IncrementEvent extends CounterEvent {}
+
+class DecrementEvent extends CounterEvent {}
+
+class CounterState {
+  final int count;
+  final List<String> history;
+
+  CounterState({required this.count, required this.history});
+}
+
+class HomeScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Counter App'),
+      ),
+      body: Center(
+        child: BlocBuilder<CounterBloc, CounterState>(
+          builder: (context, state) {
+            return Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Current Count: ${state.count}',
+                  style: TextStyle(fontSize: 24),
+                ),
+                SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    ElevatedButton(
+                      onPressed: () {
+                        context.read<CounterBloc>().add(IncrementEvent());
+                      },
+                      child: Text('+1'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () {
+                        context.read<CounterBloc>().add(DecrementEvent());
+                      },
+                      child: Text('-1'),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () {
+                    context.go('/history');
+                  },
+                  child: Text('History'),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class HistoryScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('History'),
+      ),
+      body: BlocBuilder<CounterBloc, CounterState>(
+        builder: (context, state) {
+          return ListView.builder(
+            itemCount: state.history.length,
+            itemBuilder: (context, index) {
+              return ListTile(
+                title: Text(state.history[index]),
+              );
+            },
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          context.go('/');
+        },
+        child: Icon(Icons.arrow_back),
+      ),
+    );
+  }
+}
+```
+
+### pubspec.yaml Dependencies Section
+
+```yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^8.0.1
+  go_router: ^4.0.0
+```
+
+### Explanation
+
+1. **State Management**: The `CounterBloc` class manages the state using the BLoC pattern. It handles `IncrementEvent` and `DecrementEvent` to update the count and history.
+2. **Navigation**: The `GoRouter` is used for navigation between the `HomeScreen` and `HistoryScreen`.
+3. **Events and States**: The `CounterEvent` is an abstract class with concrete subtypes `IncrementEvent` and `DecrementEvent`. The `CounterState` class is immutable and holds the current count and history.
+4. **UI**: The `HomeScreen` displays the current count and buttons to increment/decrement the count and navigate to the history screen. The `HistoryScreen` displays the history of count changes and a button to navigate back to the home screen.
+
+This code should compile and run without errors, meeting all the specified requirements.

@@ -1,0 +1,8 @@
+# runtime dependencies — pinned for reproducible builds
+# To update: change versions here, run pip install -r requirements.txt,
+# test, then commit. Run `pip-audit -r requirements.txt` before updating.
+anthropic==0.40.0
+fastapi==0.129.0
+uvicorn==0.41.0
+flask==3.1.3
+oidc-provider-mock==0.3.0

@@ -1,0 +1,11 @@
+# dev-only dependencies — not installed in production Docker image
+# Install with: pip install -r requirements-dev.txt
+# (also installs requirements.txt first)
+-r requirements.txt
+
+# test clients
+httpx==0.28.1        # FastAPI TestClient transport layer
+
+# linting / type checking (optional but recommended)
+# mypy==1.10.0
+# ruff==0.4.4

@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # The Mobile Factory Agent (Orchestrator + Coding Agent + Auditor)
+  factory:
+    build: .
+    volumes:
+      - .:/app
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    depends_on:
+      - twin-auth
+      - twin-rest
+
+  # Digital Twin: Auth (oidc-provider-mock)
+  twin-auth:
+    image: node:20-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: npx oidc-provider-mock --port 8000
+    ports:
+      - "8000:8000"
+
+  # Digital Twin: REST API (FastAPI)
+  twin-rest:
+    build: .
+    volumes:
+      - .:/app
+    command: uvicorn twins.fixture_mock:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
